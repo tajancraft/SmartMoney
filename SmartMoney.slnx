@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="presentation-outline-15-minutes.md" />
+    <File Path="productrequirementdocument.md" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="SmartMoney.Console/SmartMoney.Console.csproj" />
+  <Project Path="SmartMoney.Core/SmartMoney.Core.csproj" />
+</Solution>
