@@ -5,6 +5,7 @@ using Spectre.Console;
 
 ExpenseTracker Tracker = new();
 BudgetManager BudgetManager = new BudgetManager(Tracker);
+InvestmentLibrary InvestmentCatalog = new InvestmentLibrary();
 
 // Clear the console
 AnsiConsole.Clear();
@@ -32,6 +33,7 @@ while (true)
                 "Add Expense",
                 "Transaction History",
                 "Budget Management",
+                "Investment Options",
                 "Exit"
             )
     );
@@ -56,6 +58,10 @@ while (true)
 
         case "Budget Management":
             ManageBudgets();
+            break;
+
+        case "Investment Options":
+            ShowInvestmentEducation();
             break;
 
         case "Exit":
@@ -362,4 +368,154 @@ void ManageBudgets()
 
         AnsiConsole.Write(table);
     }
+}
+
+void ShowInvestmentEducation()
+{
+    while (true)
+    {
+        AnsiConsole.Clear();
+
+        AnsiConsole.Write(
+            new FigletText("Investments")
+                .Centered()
+                .Color(Color.Blue)
+        );
+
+        string choice = AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+                .Title("[blue]Investment Education[/]")
+                .AddChoices(
+                    "Browse Investment Options",
+                    "Return to Main Menu"
+                )
+        );
+
+        switch (choice)
+        {
+            case "Browse Investment Options":
+                ShowInvestmentOptions();
+                break;
+
+            case "Return to Main Menu":
+                return;
+        }
+
+        AnsiConsole.MarkupLine(
+            "\n[grey]Press Enter to continue...[/]"
+        );
+
+        Console.ReadLine();
+    }
+}
+
+void ShowInvestmentOptions()
+{
+    AnsiConsole.Clear();
+
+    AnsiConsole.Write(
+        new Rule("[blue]AVAILABLE INVESTMENT OPTIONS[/]")
+    );
+
+    var investments = InvestmentCatalog.GetAllInvestments();
+
+    Table table = new Table();
+
+    table.AddColumn("ID");
+    table.AddColumn("Investment");
+    table.AddColumn("Risk Level");
+    table.AddColumn("Minimum Investment");
+
+    foreach (var investment in investments)
+    {
+        string riskColor = investment.RiskLevel switch
+        {
+            SmartMoney.Core.Enums.InvestmentRisk.Low => "green",
+            SmartMoney.Core.Enums.InvestmentRisk.Moderate => "yellow",
+            SmartMoney.Core.Enums.InvestmentRisk.High => "red",
+            _ => "white"
+        };
+
+        table.AddRow(
+            investment.Id.ToString(),
+            Markup.Escape(investment.Name),
+            $"[{riskColor}]{investment.RiskLevel}[/]",
+            investment.MinimumInvestment.ToString("C")
+        );
+    }
+
+    AnsiConsole.Write(table);
+
+    string selectedName = AnsiConsole.Prompt(
+        new SelectionPrompt<string>()
+            .Title("\n[blue]Select an investment to learn more:[/]")
+            .AddChoices(
+                investments.Select(i => i.Name)
+                    .Append("Return")
+            )
+    );
+
+    if (selectedName == "Return")
+        return;
+
+    var selectedInvestment = investments
+        .FirstOrDefault(i => i.Name == selectedName);
+
+    if (selectedInvestment != null)
+    {
+        ShowInvestmentDetails(selectedInvestment);
+    }
+}
+
+void ShowInvestmentDetails(SmartMoney.Core.Models.InvestmentOption investment)
+{
+    AnsiConsole.Clear();
+
+    string riskColor = investment.RiskLevel switch
+    {
+        SmartMoney.Core.Enums.InvestmentRisk.Low => "green",
+        SmartMoney.Core.Enums.InvestmentRisk.Moderate => "yellow",
+        SmartMoney.Core.Enums.InvestmentRisk.High => "red",
+        _ => "white"
+    };
+
+    AnsiConsole.Write(
+        new Rule($"[blue]{Markup.Escape(investment.Name)}[/]")
+    );
+
+    AnsiConsole.MarkupLine(
+        $"\n[bold]Description:[/] " +
+        $"{Markup.Escape(investment.Description)}"
+    );
+
+    AnsiConsole.MarkupLine(
+        $"\n[bold]Risk Level:[/] [{riskColor}]" +
+        $"{investment.RiskLevel}[/]"
+    );
+
+    AnsiConsole.MarkupLine(
+        $"\n[bold]Illustrative Minimum Investment:[/] " +
+        $"{investment.MinimumInvestment:C}"
+    );
+
+    AnsiConsole.MarkupLine(
+        $"\n[green bold]Potential Benefits:[/]"
+    );
+
+    AnsiConsole.MarkupLine(
+        Markup.Escape(investment.PotentialBenefits)
+    );
+
+    AnsiConsole.MarkupLine(
+        $"\n[red bold]Potential Risks:[/]"
+    );
+
+    AnsiConsole.MarkupLine(
+        Markup.Escape(investment.PotentialRisks)
+    );
+
+    AnsiConsole.MarkupLine(
+        "\n[grey]Educational information only. " +
+        "Investment values and returns are not guaranteed.[/]"
+    );
 }
